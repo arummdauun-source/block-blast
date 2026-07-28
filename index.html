@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Block Blast Arcade - GitHub Pages</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', Roboto, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #020617 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+        }
+
+        /* HEADER & LOGO */
+        header {
+            text-align: center;
+            margin-bottom: 12px;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .logo-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            padding: 10px 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(244, 63, 94, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo-svg {
+            width: 45px;
+            height: 45px;
+            filter: drop-shadow(0 0 8px #f43f5e);
+        }
+
+        .logo-title h1 {
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            background: linear-gradient(90deg, #f43f5e, #3b82f6, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .logo-title p {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        /* GAME WRAPPER */
+        #game-wrapper {
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid rgba(244, 63, 94, 0.3);
+            border-radius: 20px;
+            padding: 12px;
+            width: 100%;
+            max-width: 460px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(12px);
+        }
+
+        /* HUD PANEL */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 8px 14px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .hud-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .hud-label {
+            font-size: 0.65rem;
+            color: #f43f5e;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .hud-value {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .btn-sound {
+            background: rgba(244, 63, 94, 0.2);
+            border: 1px solid #f43f5e;
+            color: #f43f5e;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-sound:active {
+            transform: scale(0.95);
+        }
+
+        /* CANVAS */
+        canvas {
+            background: #020617;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1 / 1.15;
+            border: 2px solid rgba(244, 63, 94, 0.4);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+            display: block;
+            cursor: pointer;
+        }
+
+        /* JOYSTICK CONTROL & ACTION BUTTON */
+        .controls-panel {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            padding: 0 10px;
+        }
+
+        .joystick-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 45px);
+            grid-template-rows: repeat(3, 45px);
+            gap: 5px;
+        }
+
+        .joy-btn {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            border-radius: 12px;
+            color: #f43f5e;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+            transition: all 0.1s;
+        }
+
+        .joy-btn:active {
+            background: #f43f5e;
+            color: #fff;
+            transform: scale(0.92);
+        }
+
+        .j-up { grid-column: 2; grid-row: 1; }
+        .j-left { grid-column: 1; grid-row: 2; }
+        .j-right { grid-column: 3; grid-row: 2; }
+        .j-down { grid-column: 2; grid-row: 3; }
+
+        .action-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 140px;
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            border: none;
+            color: white;
+            padding: 10px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(244, 63, 94, 0.3);
+            transition: all 0.1s;
+        }
+
+        .btn-action.btn-select {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-action:active {
+            transform: scale(0.95);
+        }
+
+        /* INSTRUCTIONS */
+        .guide {
+            margin-top: 15px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 12px;
+            width: 100%;
+            max-width: 460px;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+        }
+
+        .guide h3 {
+            color: #f43f5e;
+            margin-bottom: 6px;
+        }
+
+        .guide ul {
+            padding-left: 18px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGO HEADER -->
+    <header>
+        <div class="logo-box">
+            <svg class="logo-svg" viewBox="0 0 100 100">
+                <rect x="10" y="10" width="35" height="35" rx="8" fill="#f43f5e" />
+                <rect x="55" y="10" width="35" height="35" rx="8" fill="#3b82f6" />
+                <rect x="10" y="55" width="35" height="35" rx="8" fill="#10b981" />
+                <rect x="55" y="55" width="35" height="35" rx="8" fill="#fbbf24" />
+            </svg>
+            <div class="logo-title">
+                <h1>Block Blast</h1>
+                <p>Arcade Puzzle Game (GitHub Pages)</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- GAME WRAPPER -->
+    <div id="game-wrapper">
+        <div class="hud">
+            <div class="hud-item">
+                <span class="hud-label">SKOR</span>
+                <span id="score" class="hud-value">0</span>
+            </div>
+            <div class="hud-item">
+                <span class="hud-label">LEVEL</span>
+                <span id="level" class="hud-value">1</span>
+            </div>
+            <button id="sound-toggle" class="btn-sound">🔊 SUARA: ON</button>
+        </div>
+
+        <canvas id="canvas" width="400" height="460"></canvas>
+
+        <!-- JOYSTICK & CONTROLS -->
+        <div class="controls-panel">
+            <div class="joystick-grid">
+                <button class="joy-btn j-up" onclick="moveCursor('UP')">▲</button>
+                <button class="joy-btn j-left" onclick="moveCursor('LEFT')">◄</button>
+                <button class="joy-btn j-right" onclick="moveCursor('RIGHT')">►</button>
+                <button class="joy-btn j-down" onclick="moveCursor('DOWN')">▼</button>
+            </div>
+            <div class="action-btns">
+                <button class="btn-action btn-select" onclick="cyclePiece()">🔄 PILIH BALOK</button>
+                <button class="btn-action" onclick="placePiece()">📥 PASANG</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CARA BERMAIN -->
+    <div class="guide">
+        <h3>📖 Cara Bermain:</h3>
+        <ul>
+            <li>Gunakan tombol <b>🔄 PILIH BALOK</b> (atau tombol <b>Space</b>) untuk memilih 1 dari 3 opsi balok di bagian bawah.</li>
+            <li>Gunakan <b>Joystick</b> (atau tombol <b>W,A,S,D / Panah</b>) untuk menggeser posisi balok pada papan 8x8.</li>
+            <li>Tekan <b>📥 PASANG</b> (atau tombol <b>Enter</b>) untuk meletakkan balok.</li>
+            <li>Susun balok hingga membentuk baris atau kolom penuh untuk meledakkannya dan mendapatkan skor!</li>
+            <li>Hati-hati dengan **Rintangan Batu** (abu-abu) yang menghalangi papan seiring naiknya level.</li>
+        </ul>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        const scoreEl = document.getElementById('score');
+        const levelEl = document.getElementById('level');
+        const soundBtn = document.getElementById('sound-toggle');
+
+        const GRID_SIZE = 8;
+        const CELL_SIZE = 42;
+        const BOARD_OFFSET_X = 32;
+        const BOARD_OFFSET_Y = 20;
+
+        // BENTUK-BENTUK BALOK
+        const SHAPES = [
+            [[1]],
+            [[1, 1]],
+            [[1], [1]],
+            [[1, 1, 1]],
+            [[1], [1], [1]],
+            [[1, 1], [1, 1]],
+            [[1, 1, 1], [0, 1, 0]],
+            [[1, 0], [1, 0], [1, 1]],
+            [[1, 1, 1, 1]]
+        ];
+
+        const COLORS = ['#f43f5e', '#3b82f6', '#10b981', '#fbbf24', '#a855f7', '#ec4899'];
+
+        let board = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill(null));
+        let availablePieces = [];
+        let selectedPieceIdx = 0;
+        let cursorX = 3;
+        let cursorY = 3;
+
+        let score = 0;
+        let level = 1;
+        let gameOver = false;
+        let soundOn = true;
+
+        // AUDIO SYNTHESIZER
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playSound(freq, type, duration) {
+            if (!soundOn) return;
+            if (!audioCtx) audioCtx = new AudioCtx();
+            try {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        soundBtn.addEventListener('click', () => {
+            soundOn = !soundOn;
+            soundBtn.innerText = soundOn ? "🔊 SUARA: ON" : "🔇 SUARA: OFF";
+        });
+
+        // GENERATE BALOK BARU
+        function generatePieces() {
+            availablePieces = [];
+            for (let i = 0; i < 3; i++) {
+                let shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+                let color = COLORS[Math.floor(Math.random() * COLORS.length)];
+                availablePieces.push({ shape, color, used: false });
+            }
+            selectedPieceIdx = 0;
+            findFirstAvailablePiece();
+        }
+
+        function findFirstAvailablePiece() {
+            for (let i = 0; i < availablePieces.length; i++) {
+                if (!availablePieces[i].used) {
+                    selectedPieceIdx = i;
+                    break;
+                }
+            }
+        }
+
+        // TAMBAH RINTANGAN SEIRING LEVEL
+        function initObstacles() {
+            board = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill(null));
+            let obstacleCount = Math.min(level - 1, 5);
+            for (let i = 0; i < obstacleCount; i++) {
+                let rx = Math.floor(Math.random() * GRID_SIZE);
+                let ry = Math.floor(Math.random() * GRID_SIZE);
+                board[ry][rx] = '#64748b'; // Batu/Rintangan
+            }
+        }
+
+        // KONTROL
+        function moveCursor(dir) {
+            if (dir === 'UP') cursorY = Math.max(0, cursorY - 1);
+            if (dir === 'DOWN') cursorY = Math.min(GRID_SIZE - 1, cursorY + 1);
+            if (dir === 'LEFT') cursorX = Math.max(0, cursorX - 1);
+            if (dir === 'RIGHT') cursorX = Math.min(GRID_SIZE - 1, cursorX + 1);
+            playSound(300, 'sine', 0.05);
+        }
+
+        function cyclePiece() {
+            if (availablePieces.every(p => p.used)) return;
+            do {
+                selectedPieceIdx = (selectedPieceIdx + 1) % availablePieces.length;
+            } while (availablePieces[selectedPieceIdx].used);
+            playSound(450, 'triangle', 0.08);
+        }
+
+        function canPlace(piece, startX, startY) {
+            let shape = piece.shape;
+            for (let r = 0; r < shape.length; r++) {
+                for (let c = 0; c < shape[r].length; c++) {
+                    if (shape[r][c]) {
+                        let targetX = startX + c;
+                        let targetY = startY + r;
+
+                        if (targetX < 0 || targetX >= GRID_SIZE || targetY < 0 || targetY >= GRID_SIZE) {
+                            return false;
+                        }
+                        if (board[targetY][targetX] !== null) {
+                            return false;
+                        }
+                    }
+                }
+            }
+            return true;
+        }
+
+        function placePiece() {
+            if (gameOver) return resetGame();
+            if (availablePieces.every(p => p.used)) return;
+
+            let currentPiece = availablePieces[selectedPieceIdx];
+            if (!currentPiece || currentPiece.used) return;
+
+            if (canPlace(currentPiece, cursorX, cursorY)) {
+                let shape = currentPiece.shape;
+                for (let r = 0; r < shape.length; r++) {
+                    for (let c = 0; c < shape[r].length; c++) {
+                        if (shape[r][c]) {
+                            board[cursorY + r][cursorX + c] = currentPiece.color;
+                        }
+                    }
+                }
+
+                currentPiece.used = true;
+                score += 10;
+                scoreEl.innerText = score;
+                playSound(520, 'square', 0.15);
+
+                checkLines();
+
+                // Jika 3 balok sudah dipakai semua, buat set baru
+                if (availablePieces.every(p => p.used)) {
+                    generatePieces();
+                } else {
+                    findFirstAvailablePiece();
+                }
+
+                // Cek Level Up
+                if (score >= level * 100) {
+                    level++;
+                    levelEl.innerText = level;
+                    initObstacles();
+                    generatePieces();
+                    playSound(700, 'sine', 0.3);
+                }
+
+                checkGameOver();
+            } else {
+                playSound(150, 'sawtooth', 0.2); // Gagal pasang
+            }
+        }
+
+        // HAPUS BARIS/KOLOM PENUH
+        function checkLines() {
+            let rowsToClear = [];
+            let colsToClear = [];
+
+            // Cek Baris
+            for (let r = 0; r < GRID_SIZE; r++) {
+                if (board[r].every(cell => cell !== null)) {
+                    rowsToClear.push(r);
+                }
+            }
+
+            // Cek Kolom
+            for (let c = 0; c < GRID_SIZE; c++) {
+                let full = true;
+                for (let r = 0; r < GRID_SIZE; r++) {
+                    if (board[r][c] === null) full = false;
+                }
+                if (full) colsToClear.push(c);
+            }
+
+            // Bersihkan Baris
+            rowsToClear.forEach(r => {
+                for (let c = 0; c < GRID_SIZE; c++) board[r][c] = null;
+            });
+
+            // Bersihkan Kolom
+            colsToClear.forEach(c => {
+                for (let r = 0; r < GRID_SIZE; r++) board[r][c] = null;
+            });
+
+            let clearedTotal = rowsToClear.length + colsToClear.length;
+            if (clearedTotal > 0) {
+                score += clearedTotal * 30;
+                scoreEl.innerText = score;
+                playSound(850, 'triangle', 0.25);
+            }
+        }
+
+        function checkGameOver() {
+            // Cek apakah ada balok tersisa yang masih bisa dipasang
+            let canMoveAny = false;
+            for (let p of availablePieces) {
+                if (p.used) continue;
+                for (let r = 0; r < GRID_SIZE; r++) {
+                    for (let c = 0; c < GRID_SIZE; c++) {
+                        if (canPlace(p, c, r)) {
+                            canMoveAny = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!canMoveAny && !availablePieces.every(p => p.used)) {
+                gameOver = true;
+                playSound(100, 'sawtooth', 0.5);
+            }
+        }
+
+        window.addEventListener('keydown', e => {
+            switch (e.key) {
+                case 'ArrowUp': case 'w': case 'W': moveCursor('UP'); break;
+                case 'ArrowDown': case 's': case 'S': moveCursor('DOWN'); break;
+                case 'ArrowLeft': case 'a': case 'A': moveCursor('LEFT'); break;
+                case 'ArrowRight': case 'd': case 'D': moveCursor('RIGHT'); break;
+                case ' ': cyclePiece(); break;
+                case 'Enter': placePiece(); break;
+            }
+        });
+
+        // GRAFIK / RENDERING
+        function draw() {
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 1. Gambar Papan 8x8
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    let x = BOARD_OFFSET_X + c * CELL_SIZE;
+                    let y = BOARD_OFFSET_Y + r * CELL_SIZE;
+
+                    ctx.fillStyle = '#1e293b';
+                    ctx.fillRect(x, y, CELL_SIZE - 2, CELL_SIZE - 2);
+
+                    if (board[r][c]) {
+                        ctx.fillStyle = board[r][c];
+                        ctx.fillRect(x + 2, y + 2, CELL_SIZE - 6, CELL_SIZE - 6);
+                    }
+                }
+            }
+
+            // 2. Gambar Preview Kursos / Balok Aktif
+            let activePiece = availablePieces[selectedPieceIdx];
+            if (activePiece && !activePiece.used && !gameOver) {
+                let shape = activePiece.shape;
+                let valid = canPlace(activePiece, cursorX, cursorY);
+
+                for (let r = 0; r < shape.length; r++) {
+                    for (let c = 0; c < shape[r].length; c++) {
+                        if (shape[r][c]) {
+                            let px = BOARD_OFFSET_X + (cursorX + c) * CELL_SIZE;
+                            let py = BOARD_OFFSET_Y + (cursorY + r) * CELL_SIZE;
+
+                            ctx.fillStyle = valid ? activePiece.color : 'rgba(239, 68, 68, 0.6)';
+                            ctx.fillRect(px + 2, py + 2, CELL_SIZE - 6, CELL_SIZE - 6);
+                        }
+                    }
+                }
+            }
+
+            // 3. Gambar Area Pilihan Balok di Bawah
+            let previewStartY = 370;
+            for (let i = 0;
